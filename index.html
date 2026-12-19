@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080d1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NazTime — для Калтяк</title>
+<style>
+:root{--bg:#080d1d;--panel:#101a30;--text:#f5f3ef;--muted:#aeb9ce;--gold:#e7c98a;--line:rgba(231,201,138,.24)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1b3154 0%,#0b1428 42%,#060a14 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,Arial,Helvetica,sans-serif;min-height:100dvh;overscroll-behavior-y:none;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom)}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.3;animation:twinkle 3s infinite ease-in-out}
+@keyframes twinkle{50%{opacity:.95;transform:scale(1.8)}}
+header{position:sticky;top:0;z-index:5;background:rgba(7,12,25,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.08);padding-top:env(safe-area-inset-top)}
+.nav{max-width:760px;margin:auto;padding:15px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:27px Georgia,serif;letter-spacing:-1px}.brand span{color:var(--gold)}
+.nav small{color:#aeb9ce;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.wrap{width:min(680px,100%);margin:auto;padding:24px 15px 70px}
+.intro{min-height:calc(100dvh - 70px);display:flex;align-items:center;justify-content:center;text-align:center;padding:30px 8px}
+.intro-card{max-width:570px}.kicker{color:var(--gold);font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:24px}
+h1{font:normal clamp(42px,9vw,70px)/1.04 Georgia,serif;margin:0 0 25px}h1 em{color:var(--gold)}
+.intro p{font:clamp(18px,3.8vw,22px)/1.7 Georgia,serif;color:#d5dbea;margin:0 auto 30px}
+.primary{border:1px solid var(--gold);border-radius:40px;background:rgba(231,201,138,.09);color:#fff;padding:16px 28px;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;cursor:pointer;transition:.25s;min-height:48px}
+.primary:active{transform:scale(.97);background:rgba(231,201,138,.25)}
+.hint{color:#7f8ca5;font-size:10px;letter-spacing:2px;margin-top:32px;text-transform:uppercase}
+.song-box{max-width:460px;margin:0 auto 22px;background:rgba(16,26,48,.75);border:1px solid var(--line);border-radius:16px;padding:16px}
+.song-box p{font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+.song-list{display:flex;flex-direction:column;gap:8px}
+.song-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:14px;cursor:pointer;font-size:14px;transition:.2s;min-height:48px}
+.song-btn:active{transform:scale(.98)}
+.song-btn.active{background:rgba(231,201,138,.18);border-color:var(--gold);color:var(--gold)}
+.song-btn span{margin-left:auto;font-size:11px;opacity:.7}
+.song-status{font-size:12px;color:#8e9bb2;margin-top:10px}
+.feed{display:none}.feed.open{display:block;animation:appear .8s ease both}
+@keyframes appear{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.feed-head{text-align:center;padding:24px 0 28px}.feed-head h2{font:normal 35px Georgia,serif;margin:0 0 8px}.feed-head p{color:var(--muted);font-size:12px;letter-spacing:1px}
+.post{background:linear-gradient(145deg,rgba(20,33,59,.96),rgba(12,21,39,.96));border:1px solid var(--line);border-radius:15px;margin:0 0 18px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.22);opacity:0;transform:translateY(25px);transition:opacity .7s ease,transform .7s ease}
+.post.visible{opacity:1;transform:none}
+.post-top{display:flex;align-items:center;gap:11px;padding:15px 16px}
+.avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e7c98a,#876b48);color:#101827;font:18px Georgia,serif;flex-shrink:0}
+.user{font-size:13px;font-weight:bold}.sub{font-size:10px;color:#9eabc1;margin-top:3px}.dots{margin-left:auto;color:#b9c2d3;letter-spacing:3px}
+.art{height:clamp(205px,55vw,330px);display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(231,201,138,.17),transparent 48%),linear-gradient(145deg,#172947,#0b1428);cursor:pointer}
+.art:before,.art:after{content:"";position:absolute;border:1px solid rgba(231,201,138,.18);border-radius:50%;width:250px;height:250px;animation:orbit 18s linear infinite}
+.art:after{width:330px;height:330px;animation-direction:reverse;animation-duration:26s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.art-text{position:relative;z-index:1;font:clamp(26px,6vw,43px)/1.25 Georgia,serif;color:#f8f1e4;max-width:470px}.art-text em{color:var(--gold)}
+.caption{padding:17px 18px 20px}
+.actions{display:flex;align-items:center;gap:16px;font-size:22px;margin-bottom:10px}
+.like-btn{display:flex;align-items:center;gap:7px;background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:8px 4px;min-height:44px}
+.like-btn .heart{transition:.2s;font-size:22px}
+.like-btn.liked .heart{color:#ff2a4d;transform:scale(1.25)}
+.like-btn .count{font-size:14px;font-weight:bold;color:#f5f3ef}
+.likes-text{font-size:13px;font-weight:bold;color:#f5f3ef;margin-bottom:12px}
+.caption p{font:17px/1.65 Georgia,serif;color:#e0e5ef;margin:0}.caption .small{font:11px Arial,sans-serif;color:#8e9bb2;margin-top:13px}
+.photos-after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 28px}
+.photo-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#111e35;aspect-ratio:4/5;box-shadow:0 12px 35px rgba(0,0,0,.24);opacity:0;transform:translateY(25px) scale(.98);transition:opacity .7s ease,transform .7s ease}
+.photo-card.visible{opacity:1;transform:translateY(0) scale(1)}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s ease,filter .8s ease;filter:saturate(.86)}
+.photo-card:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(4,9,19,.68));pointer-events:none}
+.photo-card span{position:absolute;z-index:1;bottom:12px;left:13px;color:white;font:12px Arial,sans-serif;letter-spacing:.5px;text-shadow:0 2px 8px #000}
+.photo-card img:not([src]),.photo-card img[src=""]{visibility:hidden}
+.photo-card:has(img:not([src])):before,.photo-card:has(img[src=""]):before{content:"Добавь фото";position:absolute;inset:0;display:grid;place-items:center;color:#aeb9ce;font:12px Arial,sans-serif}
+.final{padding:30px 22px;text-align:center;background:linear-gradient(145deg,rgba(231,201,138,.12),rgba(18,31,54,.65));border:1px solid var(--line);border-radius:16px;margin-top:10px}
+.final h2{font:normal clamp(32px,7vw,49px) Georgia,serif;color:var(--gold);margin:0 0 15px}.final p{font:18px/1.75 Georgia,serif;color:#e0e5ef;margin:0}
+footer{text-align:center;color:#71809a;font-size:10px;letter-spacing:2px;margin-top:35px;text-transform:uppercase}
+.music{position:fixed;right:15px;bottom:calc(15px + env(safe-area-inset-bottom));z-index:6;border:1px solid var(--line);background:rgba(9,16,31,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5f3ef;border-radius:30px;padding:12px 16px;font-size:11px;cursor:pointer;min-height:44px}
+#lightbox{position:fixed;inset:0;background:rgba(2,5,12,.94);z-index:20;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+#lightbox.open{display:flex;animation:appear .25s ease}#lightbox img{max-width:min(94vw,900px);max-height:88dvh;object-fit:contain;border-radius:8px;box-shadow:0 20px 80px #000}
+@media(max-width:480px){.photos-after{gap:8px}.photo-card{border-radius:9px}.nav small{font-size:8px;letter-spacing:1px}.wrap{padding:20px 12px 70px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+<header><div class="nav"><div class="brand">Naz<span>Time</span></div><small>special birthday edition</small></div></header>
+<main class="wrap">
+<section class="intro" id="intro">
+ <div class="intro-card">
+  <div class="kicker">A little something for you</div>
+  <h1>Хей, привет,<br><em>Калтяк!</em></h1>
+  <p>Сегодня твой день. Сегодня ты стала на один год мудрее.<br><br>
+  Хочу сказать тебе большое спасибо за то, что ты была рядом и всегда мне помогала. Ты стала для меня не просто подругой, а сестрой — человеком, который поможет, даже находясь на расстоянии.<br><br>
+  Всё это я сделал для тебя. Может, это твой первый и последний подарок такого формата — кто знает, кто ещё решится сделать для тебя такой сайт. А сейчас просто читай ❤️</p>
+  <div class="song-box">
+    <p>🎵 Сначала выбери песню</p>
+    <div class="song-list">
+      <button class="song-btn active" data-src="music1.mp3" data-name="Песня 1">Спокойная <span></span></button>
+      <button class="song-btn" data-src="music2.mp3" data-name="Песня 2">Типо Романтика ХD <span></span></button>
+      <button class="song-btn" data-src="music3.mp3" data-name="Песня 3">Твое любимое <span></span></button>
+    </div>
+    <div class="song-status" id="songStatus">Выбрано: Песня 1 — нажми «Читать историю», и она заиграет</div>
+  </div>
+  <button class="primary" id="readBtn">Читать историю ↓</button>
+  <div class="hint">Листай вниз — здесь всё для тебя</div>
+ </div>
+</section>
+<section class="feed" id="feed">
+ <div class="feed-head"><div class="kicker">NazTime • birthday memories</div><h2>Твоя маленькая лента</h2><p>Это лента твоя под название NazTime</p></div>
+
+ <article class="post">
+  <div class="post-top"><div class="avatar">К</div><div><div class="user">naztime</div><div class="sub">сегодня • особенный день</div></div><div class="dots">•••</div></div>
+  <div class="art"><div class="art-text">Сегодня весь день<br><em>для тебя.</em> ✨</div></div>
+  <div class="caption">
+    <div class="actions"><button class="like-btn" data-count="1000000"><span class="heart">♡</span><span class="count">1М</span></button><span>💬</span><span>↗</span></div>
+    <div class="likes-text">1 000 000 отметок «Нравится»</div>
+    <p><b>С днём рождения, Калтяк!</b> Пусть впереди будет много поводов улыбаться, счастливых случайностей и людей, рядом с которыми можно быть собой.</p><div class="small">ПУСТЬ ЭТОТ ГОД БУДЕТ ТВОИМ</div>
+  </div>
+ </article>
+ <div class="photos-after">
+  <div class="photo-card"><img src="photo1.jpg" alt="Фото 1"><span></span></div>
+  <div class="photo-card"><img src="photo2.jpg" alt="Фото 2"><span></span></div>
+ </div>
+
+ <article class="post">
+  <div class="post-top"><div class="avatar">К</div><div><div class="user">naztime</div><div class="sub">то, что хочется сказать</div></div><div class="dots">•••</div></div>
+  <div class="art"><div class="art-text">Расстояние —<br>это просто цифры,<br><em>если человек рядом душой.</em></div></div>
+  <div class="caption">
+    <div class="actions"><button class="like-btn" data-count="500000"><span class="heart">♡</span><span class="count">500К</span></button><span>💬</span><span>↗</span></div>
+    <div class="likes-text">500 000 отметок «Нравится»</div>
+    <p>Когда мне было тяжело с работой, ты помогала мне, хотя находилась в другом городе. Ты находила время, поддерживала и помогала разобраться. Возможно, для тебя это казалось обычным делом, но для меня это значило очень много.</p>
+  </div>
+ </article>
+ <div class="photos-after">
+  <div class="photo-card"><img src="photo3.jpg" alt="Фото 3"><span></span></div>
+  <div class="photo-card"><img src="photo4.jpg" alt="Фото 4"><span></span></div>
+  <div class="photo-card"><img src="photo5.jpg" alt="Фото 5"><span></span></div>
+ </div>
+
+ <article class="post">
+  <div class="post-top"><div class="avatar">К</div><div><div class="user">naztime</div><div class="sub">от души</div></div><div class="dots">•••</div></div>
+  <div class="art"><div class="art-text">Не просто подруга.<br><em>Уже как сестра.</em> 🤍</div></div>
+  <div class="caption">
+    <div class="actions"><button class="like-btn" data-count="1000000"><span class="heart">♡</span><span class="count">1М</span></button><span>💬</span><span>↗</span></div>
+    <div class="likes-text">1 000 000 отметок «Нравится»</div>
+    <p>Я очень ценю, что в моей жизни есть такой человек, как ты. Не каждый готов помогать просто так, не ожидая ничего взамен. Спасибо за твою доброту, терпение и поддержку. Такие вещи не забываются.</p>
+  </div>
+ </article>
+ <div class="photos-after">
+  <div class="photo-card"><img src="photo6.jpg" alt="Фото 6"><span></span></div>
+  <div class="photo-card"><img src="photo7.jpg" alt="Фото 7"><span></span></div>
+  <div class="photo-card"><img src="photo8.jpg" alt="Фото 8"><span></span></div>
+ </div>
+
+ <article class="post">
+  <div class="post-top"><div class="avatar">К</div><div><div class="user">naztime</div><div class="sub">пожелание на новый год жизни</div></div><div class="dots">•••</div></div>
+  <div class="art"><div class="art-text">Пусть сбывается<br>то, о чём ты<br><em>молчишь и мечтаешь.</em></div></div>
+  <div class="caption">
+    <div class="actions"><button class="like-btn" data-count="500000"><span class="heart">♡</span><span class="count">500К</span></button><span>💬</span><span>↗</span></div>
+    <div class="likes-text">500 000 отметок «Нравится»</div>
+    <p>Желаю тебе крепкого здоровья, душевного спокойствия, искренних людей рядом и побольше счастливых моментов. Пусть всё хорошее, что ты даришь другим, возвращается к тебе вдвойне. И пусть у тебя всегда будут силы и возможности идти к своим мечтам.</p>
+  </div>
+ </article>
+ <div class="photos-after">
+  <div class="photo-card"><img src="photo9.jpg" alt="Фото 9"><span></span></div>
+  <div class="photo-card"><img src="photo10.jpg" alt="Фото 10"><span></span></div>
+ </div>
+
+ <div class="final"><div class="kicker">и напоследок</div><h2>Спасибо, что ты есть.</h2><p>С днём рождения, Гульназ!<br>Оставайся такой же настоящей, доброй и сильной. И помни: твоя помощь тогда действительно многое для меня значила. И знай я всегда готовый тебя выслушать поддержать тебя в тот момент когда ты будешь думать что все идет плохо я всегда буду на связи я рядом с тобой 24/7. К сожалению я не смог станцевать твой танец котобоя так что Обнимаю! ❤️</p></div>
+ <footer>Подарочек от Братишки ;) • NazTime</footer>
+</section>
+</main>
+<button class="music" id="musicBtn" type="button">♫ Музыка: выкл.</button>
+<audio id="bgMusic" loop playsinline preload="auto"><source id="audioSrc" src="music1.mp3" type="audio/mpeg"></audio>
+<div id="lightbox" aria-label="Увеличенное фото"><img alt="Увеличенная фотография"></div>
+<script>
+const stars=document.getElementById('stars');
+for(let i=0;i<85;i++){const s=document.createElement('i');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=(Math.random()*4)+'s';stars.appendChild(s);}
+const music=document.getElementById('bgMusic');
+const audioSrc=document.getElementById('audioSrc');
+const songStatus=document.getElementById('songStatus');
+const musicBtn=document.getElementById('musicBtn');
+let playing=false;
+let currentSong='music1.mp3';
+document.querySelectorAll('.song-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.song-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSong=btn.dataset.src;
+    audioSrc.src=currentSong;
+    music.load();
+    songStatus.textContent='Выбрано: '+btn.dataset.name+' — нажми «Читать историю», и она заиграет';
+    if(playing){ music.play().catch(()=>{}); }
+  });
+});
+function startMusic(){
+  if(playing) return;
+  music.play().then(()=>{
+    playing=true;
+    musicBtn.textContent='♫ Музыка: вкл.';
+  }).catch(()=>{
+    songStatus.textContent='Не найден файл '+currentSong+' — положи его рядом с index.html';
+  });
+}
+const feed=document.getElementById('feed');
+document.getElementById('readBtn').addEventListener('click',()=>{
+  feed.classList.add('open');
+  startMusic();
+  setTimeout(()=>feed.scrollIntoView({behavior:'smooth',block:'start'}),80);
+  observeItems();
+});
+function observeItems(){
+ const items=document.querySelectorAll('.post,.photo-card');
+ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}}),{threshold:.12});
+ items.forEach(el=>observer.observe(el));
+}
+musicBtn.addEventListener('click',async()=>{
+  if(!playing){ startMusic(); }
+  else{ music.pause(); playing=false; musicBtn.textContent='♫ Музыка: выкл.'; }
+});
+document.querySelectorAll('.like-btn').forEach(btn=>{
+  let count = parseInt(btn.dataset.count);
+  let heart = btn.querySelector('.heart');
+  let countEl = btn.querySelector('.count');
+  let likesText = btn.closest('.caption')?.querySelector('.likes-text');
+  let liked = false;
+  function format(n){ return n>=1000000 ? '1М' : n>=500000 ? '500К' : n.toLocaleString('ru-RU'); }
+  function formatFull(n){ return n.toLocaleString('ru-RU'); }
+  btn.addEventListener('click',()=>{
+    liked = !liked;
+    count = liked ? count + 1 : count - 1;
+    btn.classList.toggle('liked', liked);
+    heart.textContent = liked ? '♥' : '♡';
+    countEl.textContent = format(count);
+    if(likesText) likesText.textContent = formatFull(count) + ' отметок «Нравится»';
+  });
+  const art = btn.closest('.post')?.querySelector('.art');
+  if(art){
+    let lastTap=0;
+    art.addEventListener('touchend',()=>{
+      const now=Date.now();
+      if(now-lastTap<300 && !liked) btn.click();
+      lastTap=now;
+    });
+    art.addEventListener('dblclick',()=>{
+      if(!liked) btn.click();
+    });
+  }
+});
+const lightbox=document.getElementById('lightbox'),lightboxImg=lightbox.querySelector('img');
+document.querySelectorAll('.photo-card img').forEach(img=>{img.addEventListener('click',()=>{if(!img.complete||!img.naturalWidth)return;lightboxImg.src=img.src;lightbox.classList.add('open');});});
+lightbox.addEventListener('click',()=>lightbox.classList.remove('open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lightbox.classList.remove('open');});
+</script>
+</body>
+</html>
